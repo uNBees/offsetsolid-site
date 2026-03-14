@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OffsetSolid | Music Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black: #0a0a0a;
+  --dark: #111;
+  --mid: #1a1a1a;
+  --text: #e8e8e8;
+  --dim: #666;
+  --accent: #d4ff00;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --nav-h: 64px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--black);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: default;
+}
+
+::selection { background: var(--accent); color: var(--black); }
+
+a { color: inherit; text-decoration: none; }
+
+img { max-width: 100%; display: block; }
+
+/* ========== CUSTOM CURSOR ========== */
+.cursor-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent);
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9999;
+  transition: transform 0.15s var(--ease), opacity 0.2s;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: difference;
+}
+
+.cursor-ring {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(212, 255, 0, 0.4);
+  position: fixed; top: 0; left: 0;
+  pointer-events: none; z-index: 9998;
+  transition: transform 0.4s var(--ease), width 0.3s, height 0.3s, border-color 0.3s;
+  transform: translate(-50%, -50%);
+}
+
+body:has(.drag-area:hover) .cursor-ring {
+  width: 80px; height: 80px;
+  border-color: var(--accent);
+}
+
+/* ========== NAVIGATION ========== */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--nav-h);
+  display: flex; align-items: center;
+  padding: 0 clamp(1.5rem, 4vw, 3rem);
+  mix-blend-mode: difference;
+}
+
+.nav-brand {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 3px;
+  color: white;
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+
+.nav-brand img {
+  width: 32px; height: 32px; border-radius: 50%;
+  filter: grayscale(100%) brightness(2);
+}
+
+.nav-right {
+  margin-left: auto;
+  display: flex; align-items: center; gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.nav-right a {
+  font-family: var(--font-body);
+  font-size: 0.8rem; font-weight: 400;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: white; opacity: 0.6;
+  transition: opacity 0.3s;
+  position: relative;
+}
+
+.nav-right a:hover, .nav-right a.active { opacity: 1; }
+
+.hamburger {
+  display: none; background: none; border: none; cursor: pointer;
+  width: 28px; height: 20px; position: relative;
+}
+.hamburger span {
+  position: absolute; left: 0; width: 100%; height: 1.5px;
+  background: white; transition: 0.3s var(--ease);
+}
+.hamburger span:nth-child(1) { top: 0; }
+.hamburger span:nth-child(2) { top: 50%; transform: translateY(-50%); }
+.hamburger span:nth-child(3) { bottom: 0; }
+
+/* ========== PAGES ========== */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ========== INTRO / HERO ========== */
+.hero {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background: url('https://static.wixstatic.com/media/b35fdc_001b387b467e487e9d9762e39c87fe23~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/IMG_0501_JPG.jpg') center center / cover no-repeat;
+  filter: grayscale(60%) brightness(0.35);
+}
+
+.hero-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 0%, var(--black) 75%);
+}
+
+.hero-title {
+  position: relative; z-index: 2;
+  text-align: center;
+}
+
+.hero-title h1 {
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 18vw, 16rem);
+  line-height: 0.85;
+  letter-spacing: -2px;
+  color: var(--text);
+  animation: titleReveal 1.2s var(--ease) both;
+}
+
+.hero-title .tagline {
+  font-family: var(--font-body);
+  font-size: clamp(0.75rem, 1.2vw, 1rem);
+  font-weight: 300;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-top: 1.5rem;
+  animation: fadeUp 0.8s var(--ease) 0.4s both;
+}
+
+.hero-scroll {
+  position: absolute; bottom: 2.5rem;
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--dim);
+  animation: fadeUp 0.8s var(--ease) 0.8s both;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+
+.hero-scroll::after {
+  content: '';
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--dim), transparent);
+  animation: scrollLine 2s ease infinite;
+}
+
+@keyframes titleReveal {
+  from { opacity: 0; transform: translateY(40px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scrollLine {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+/* ========== HORIZONTAL CAROUSEL ========== */
+.carousel-section {
+  padding: 6rem 0 4rem;
+  overflow: hidden;
+}
+
+.carousel-label {
+  padding: 0 clamp(1.5rem, 4vw, 3rem);
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 2rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+
+.carousel-label span {
+  display: inline-block; width: 30px; height: 1px;
+  background: var(--dim);
+}
+
+.drag-hint {
+  font-family: var(--font-body);
+  font-size: 0.65rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-left: auto;
+}
+
+.carousel-track {
+  display: flex;
+  gap: 1.5rem;
+  padding: 0 clamp(1.5rem, 4vw, 3rem);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.carousel-track:active { cursor: grabbing; }
+
+.carousel-item {
+  flex: 0 0 auto;
+  width: clamp(280px, 30vw, 420px);
+  position: relative;
+  overflow: hidden;
+  border-radius: 2px;
+  transition: transform 0.5s var(--ease);
+}
+
+.carousel-item:hover { transform: translateY(-4px); }
+
+.carousel-item img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  filter: grayscale(30%);
+  transition: filter 0.5s var(--ease), transform 0.6s var(--ease);
+}
+
+.carousel-item:hover img {
+  filter: grayscale(0%);
+  transform: scale(1.03);
+}
+
+.carousel-item-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(10,10,10,0.9) 0%, transparent 50%);
+  display: flex; flex-direction: column;
+  justify-content: flex-end;
+  padding: 1.5rem;
+}
+
+.carousel-item-overlay h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+.carousel-item-overlay .tag {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-top: 0.5rem;
+  font-weight: 400;
+}
+
+/* ========== ABOUT STRIP ========== */
+.about-strip {
+  padding: 8rem clamp(1.5rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+  align-items: start;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.about-strip-title {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 10vw, 9rem);
+  line-height: 0.9;
+  letter-spacing: -1px;
+  position: sticky;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.about-strip-title .accent { color: var(--accent); }
+
+.about-strip-content p {
+  font-size: 1.05rem;
+  font-weight: 300;
+  line-height: 1.9;
+  color: var(--dim);
+  margin-bottom: 2rem;
+}
+
+.about-strip-content p strong { color: var(--text); font-weight: 500; }
+
+.about-strip-content p a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ========== SERVICES BLOCK (Home bottom) ========== */
+.services-block {
+  padding: 6rem clamp(1.5rem, 4vw, 3rem);
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.services-inner {
+  max-width: 1400px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 3rem;
+}
+
+.service-card {
+  padding: 2rem 0;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.service-card h4 {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: 1px;
+  margin-bottom: 0.75rem;
+}
+
+.service-card p {
+  font-size: 0.9rem;
+  font-weight: 300;
+  color: var(--dim);
+  line-height: 1.7;
+}
+
+/* ========== SOCIAL BAR ========== */
+.social-bar {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.social-bar a {
+  width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,0.12);
+  transition: 0.3s var(--ease);
+}
+
+.social-bar a:hover { border-color: var(--accent); background: var(--accent); }
+.social-bar a:hover svg { fill: var(--black); }
+.social-bar a svg { width: 14px; height: 14px; fill: var(--text); transition: fill 0.3s; }
+
+/* ========== ABOUT PAGE ========== */
+.about-hero-split {
+  min-height: 100vh;
+  padding: calc(var(--nav-h) + 4rem) clamp(1.5rem, 4vw, 3rem) 4rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.about-giant-title {
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 14vw, 12rem);
+  line-height: 0.85;
+  letter-spacing: -2px;
+  position: sticky;
+  top: calc(var(--nav-h) + 2rem);
+}
+
+.about-giant-title .line2 { color: var(--accent); display: block; }
+
+.about-body { padding-top: 2rem; }
+
+.about-body h3 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 2px;
+  margin-bottom: 1.5rem;
+  margin-top: 3rem;
+  color: var(--text);
+}
+
+.about-body h3:first-child { margin-top: 0; }
+
+.about-body p {
+  font-size: 0.95rem; font-weight: 300;
+  line-height: 1.9; color: var(--dim);
+  margin-bottom: 1rem;
+}
+
+.about-body p a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ========== EXPERIENCE TIMELINE ========== */
+.exp-timeline {
+  padding: 6rem clamp(1.5rem, 4vw, 3rem);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  max-width: 1400px; margin: 0 auto;
+}
+
+.exp-timeline > h2 {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 6rem);
+  letter-spacing: -1px;
+  margin-bottom: 3rem;
+}
+
+.exp-entry {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 2rem;
+  padding: 2rem 0;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  align-items: start;
+}
+
+.exp-date {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  padding-top: 0.3rem;
+}
+
+.exp-details h4 {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 1px;
+  margin-bottom: 0.75rem;
+}
+
+.exp-details ul {
+  list-style: none;
+}
+
+.exp-details ul li {
+  font-size: 0.9rem; font-weight: 300;
+  color: var(--dim); line-height: 1.7;
+  padding-left: 1rem; position: relative;
+}
+
+.exp-details ul li::before {
+  content: '\2014';
+  position: absolute; left: 0; color: rgba(255,255,255,0.15);
+}
+
+/* ========== PROJECTS PAGE ========== */
+.projects-hero {
+  padding: calc(var(--nav-h) + 4rem) clamp(1.5rem, 4vw, 3rem) 2rem;
+  max-width: 1400px; margin: 0 auto;
+}
+
+.projects-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 12vw, 10rem);
+  line-height: 0.85;
+  letter-spacing: -2px;
+}
+
+.project-block {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  padding: 4rem clamp(1.5rem, 4vw, 3rem);
+  max-width: 1400px; margin: 0 auto;
+  align-items: start;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.project-block.reverse { direction: rtl; }
+.project-block.reverse > * { direction: ltr; }
+
+.project-block-text h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  letter-spacing: 1px;
+  margin-bottom: 1rem;
+}
+
+.project-block-text p {
+  font-size: 0.95rem; font-weight: 300;
+  color: var(--dim); line-height: 1.8;
+  margin-bottom: 1rem;
+}
+
+.project-block-text p a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+.project-block-img img {
+  width: 100%; border-radius: 2px;
+  filter: grayscale(20%);
+  transition: filter 0.4s var(--ease);
+}
+
+.project-block-img img:hover { filter: grayscale(0%); }
+
+/* ========== GALLERY PAGE ========== */
+.gallery-hero {
+  padding: calc(var(--nav-h) + 4rem) clamp(1.5rem, 4vw, 3rem) 2rem;
+  max-width: 1400px; margin: 0 auto;
+}
+
+.gallery-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 12vw, 10rem);
+  line-height: 0.85;
+  letter-spacing: -2px;
+}
+
+.gallery-sub {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  padding: 3rem clamp(1.5rem, 4vw, 3rem) 1.5rem;
+  max-width: 1400px; margin: 0 auto;
+}
+
+.gallery-grid {
+  columns: 3;
+  column-gap: 0.75rem;
+  padding: 0 clamp(1.5rem, 4vw, 3rem);
+  max-width: 1400px; margin: 0 auto;
+}
+
+.gallery-grid img {
+  width: 100%; margin-bottom: 0.75rem;
+  break-inside: avoid;
+  border-radius: 2px;
+  filter: grayscale(20%);
+  transition: filter 0.4s var(--ease);
+}
+
+.gallery-grid img:hover { filter: grayscale(0%); }
+
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3rem;
+  padding: 4rem clamp(1.5rem, 4vw, 3rem);
+  max-width: 1400px; margin: 0 auto;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  margin-top: 3rem;
+}
+
+.gear-col h4 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+}
+
+.gear-col ul { list-style: none; }
+.gear-col ul li { font-size: 0.9rem; font-weight: 300; color: var(--dim); padding: 0.2rem 0; }
+
+/* ========== CONTACT PAGE ========== */
+.contact-layout {
+  min-height: 100vh;
+  padding: calc(var(--nav-h) + 4rem) clamp(1.5rem, 4vw, 3rem) 4rem;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 6rem;
+  max-width: 1400px; margin: 0 auto;
+  align-items: center;
+}
+
+.contact-left h1 {
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 14vw, 12rem);
+  line-height: 0.85;
+  letter-spacing: -2px;
+}
+
+.contact-left .contact-details {
+  margin-top: 3rem;
+}
+
+.contact-left .contact-details p {
+  font-size: 1rem; font-weight: 300;
+  color: var(--dim); margin-bottom: 0.5rem;
+}
+
+.contact-left .contact-details a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.3s;
+}
+
+.contact-left .contact-details a:hover { color: var(--accent); }
+
+.contact-form {
+  display: flex; flex-direction: column; gap: 1.25rem;
+}
+
+.contact-form input,
+.contact-form textarea {
+  width: 100%; padding: 16px 0;
+  font-family: var(--font-body);
+  font-size: 0.95rem; font-weight: 300;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  color: var(--text);
+  transition: border-color 0.3s;
+  outline: none;
+}
+
+.contact-form input::placeholder,
+.contact-form textarea::placeholder { color: var(--dim); }
+
+.contact-form input:focus,
+.contact-form textarea:focus { border-bottom-color: var(--accent); }
+
+.contact-form textarea { resize: none; min-height: 100px; }
+
+.submit-btn {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  color: var(--black);
+  background: var(--accent);
+  border: none;
+  padding: 14px 36px;
+  cursor: pointer;
+  transition: 0.3s var(--ease);
+  align-self: flex-start;
+  margin-top: 0.5rem;
+}
+
+.submit-btn:hover { transform: translateX(4px); }
+
+/* ========== FOOTER ========== */
+.footer {
+  padding: 3rem clamp(1.5rem, 4vw, 3rem);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1400px; margin: 0 auto;
+  font-size: 0.75rem;
+  color: var(--dim);
+  font-weight: 300;
+  letter-spacing: 1px;
+}
+
+/* ========== REVEAL ANIMATION ========== */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 900px) {
+  .nav-right { display: none; }
+  .nav-right.open {
+    display: flex; flex-direction: column;
+    position: fixed; top: var(--nav-h); left: 0; right: 0; bottom: 0;
+    background: var(--black);
+    padding: 3rem;
+    gap: 2rem;
+    z-index: 99;
+  }
+  .nav-right.open a { font-size: 1.5rem; opacity: 0.8; }
+  .hamburger { display: block; }
+
+  .about-strip,
+  .about-hero-split,
+  .project-block,
+  .contact-layout { grid-template-columns: 1fr; gap: 2rem; }
+
+  .about-giant-title,
+  .about-strip-title { position: static; transform: none; }
+
+  .project-block.reverse { direction: ltr; }
+
+  .exp-entry { grid-template-columns: 1fr; gap: 0.5rem; }
+  .gallery-grid { columns: 2; }
+  .gear-grid { grid-template-columns: 1fr; }
+
+  .cursor-dot, .cursor-ring { display: none; }
+}
+
+@media (max-width: 480px) {
+  .gallery-grid { columns: 1; }
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Navigation -->
+<nav class="nav">
+  <div class="nav-brand" onclick="navigate('home')">
+    <img src="https://static.wixstatic.com/media/5bfb6f_26390788e52c4a32b4c6671ed286f6ae.png/v1/fill/w_58,h_58,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/5bfb6f_26390788e52c4a32b4c6671ed286f6ae.png" alt="Logo">
+    OffsetSolid
+  </div>
+  <div class="nav-right" id="navMenu">
+    <a href="#" onclick="navigate('home')" class="active" data-page="home">Work</a>
+    <a href="#" onclick="navigate('about')" data-page="about">About</a>
+    <a href="#" onclick="navigate('projects')" data-page="projects">Projects</a>
+    <a href="#" onclick="navigate('gallery')" data-page="gallery">Gallery</a>
+    <a href="#" onclick="navigate('contact')" data-page="contact">Contact</a>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ==================== HOME ==================== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-title">
+      <h1>OFFSET<br>SOLID</h1>
+      <p class="tagline">Multi-instrumentalist &middot; Producer &middot; Composer</p>
+    </div>
+    <div class="hero-scroll">Scroll</div>
+  </div>
+
+  <!-- Horizontal Project Carousel -->
+  <div class="carousel-section">
+    <div class="carousel-label">
+      <span></span> Featured Work <span class="drag-hint">Drag</span>
+    </div>
+    <div class="carousel-track drag-area" id="carousel">
+      <div class="carousel-item" onclick="navigate('projects')">
+        <img src="https://static.wixstatic.com/media/b35fdc_cf56ddc371a7479cbf47156ac06e82f3~mv2.png/v1/fill/w_600,h_750,al_c,q_85,enc_avif,quality_auto/b35fdc_cf56ddc371a7479cbf47156ac06e82f3~mv2.png" alt="Silverfish">
+        <div class="carousel-item-overlay">
+          <h3>Silverfish</h3>
+          <span class="tag">Solo Single</span>
+        </div>
+      </div>
+      <div class="carousel-item" onclick="navigate('projects')">
+        <img src="https://static.wixstatic.com/media/b35fdc_8fdf70b8633f432983536b7423b55d32~mv2.png/v1/fill/w_600,h_750,al_c,q_85,enc_avif,quality_auto/DSC_6735_heic.png" alt="Chance of Rain">
+        <div class="carousel-item-overlay">
+          <h3>Chance Of Rain</h3>
+          <span class="tag">Indie Pop Rock</span>
+        </div>
+      </div>
+      <div class="carousel-item" onclick="navigate('projects')">
+        <img src="https://static.wixstatic.com/media/b35fdc_79b03d05ebfd4a75a4163343d781d12d~mv2.jpg/v1/fill/w_600,h_750,al_c,q_80,enc_avif,quality_auto/b35fdc_79b03d05ebfd4a75a4163343d781d12d~mv2.jpg" alt="Jupiter Katabasis">
+        <div class="carousel-item-overlay">
+          <h3>Jupiter</h3>
+          <span class="tag">Katabasis &mdash; Album</span>
+        </div>
+      </div>
+      <div class="carousel-item" onclick="navigate('projects')">
+        <img src="https://static.wixstatic.com/media/b35fdc_de14dfe2f2da4b878e05b6fa31ddf5b9~mv2.jpg/v1/fill/w_600,h_750,al_c,q_80,enc_avif,quality_auto/b35fdc_de14dfe2f2da4b878e05b6fa31ddf5b9~mv2.jpg" alt="Les Echecs">
+        <div class="carousel-item-overlay">
+          <h3>Les &Eacute;checs</h3>
+          <span class="tag">Band &mdash; 3 Releases</span>
+        </div>
+      </div>
+      <div class="carousel-item" onclick="navigate('projects')">
+        <img src="https://static.wixstatic.com/media/b35fdc_ac8ea2d4e0534cafa5f4aa68c095ee3c~mv2.png/v1/fill/w_600,h_750,al_c,q_85,enc_avif,quality_auto/b35fdc_ac8ea2d4e0534cafa5f4aa68c095ee3c~mv2.png" alt="YouTube">
+        <div class="carousel-item-overlay">
+          <h3>YouTube</h3>
+          <span class="tag">Covers &middot; Essays &middot; Originals</span>
+        </div>
+      </div>
+      <div class="carousel-item" onclick="navigate('gallery')">
+        <img src="https://static.wixstatic.com/media/b35fdc_20bd40da5a6641bab5456a3b7879f66f~mv2.png/v1/fill/w_600,h_750,al_c,q_85,enc_avif,quality_auto/b35fdc_20bd40da5a6641bab5456a3b7879f66f~mv2.png" alt="Gear">
+        <div class="carousel-item-overlay">
+          <h3>Gear</h3>
+          <span class="tag">Gallery</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About strip -->
+  <div class="about-strip">
+    <div class="about-strip-title reveal">
+      OFFSET<br><span class="accent">SOLID</span>
+    </div>
+    <div class="about-strip-content reveal">
+      <p><strong>Aidan Siliceo-Roman</strong> is a multi-instrumentalist, vocalist, producer, composer, arranger, and transcriber from St. Louis, Missouri.</p>
+      <p>Currently attending <strong>Berklee College of Music</strong> studying Music Production and Scoring for Media. Aidan has been creating music since age 8 and has been uploading to his <a href="https://www.youtube.com/@OffsetSolidmusic" target="_blank" rel="noopener">YouTube channel</a> since 2017.</p>
+      <div class="social-bar">
+        <a href="https://www.instagram.com/offset_solid/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a>
+        <a href="http://youtube.com/Offsetsolidmusic" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+        <a href="https://open.spotify.com/artist/7M95axzkkhFE9M5TxmZ1GU" target="_blank" rel="noopener" aria-label="Spotify"><svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a>
+        <a href="https://www.tiktok.com/@absolute_infant" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Services -->
+  <div class="services-block">
+    <div class="services-inner">
+      <div class="service-card reveal"><h4>Production</h4><p>Full-service recording, mixing, and mastering. Logic Pro, home studio, and professional facilities.</p></div>
+      <div class="service-card reveal"><h4>Performance</h4><p>Drums, guitar, bass, keyboards, and vocals. Live shows, session work, and studio recordings.</p></div>
+      <div class="service-card reveal"><h4>Composition</h4><p>Original songwriting, arranging, transcription. Scoring for media and collaborative projects.</p></div>
+    </div>
+  </div>
+
+  <div class="footer">&copy; 2024 Aidan Siliceo-Roman <a href="https://www.instagram.com/offset_solid/" target="_blank" rel="noopener" style="color:var(--accent)">Instagram</a></div>
+</div>
+
+<!-- ==================== ABOUT ==================== -->
+<div class="page" id="page-about">
+  <div class="about-hero-split">
+    <div class="about-giant-title">
+      AIDAN<span class="line2">S-R</span>
+    </div>
+    <div class="about-body reveal">
+      <h3>Bio</h3>
+      <p>Hailing from St. Louis, Missouri, Aidan has spent nearly his whole life with a passionate love for music. After being heavily inspired by the Beatles Rock Band video game, he asked for a drum set and was gifted one for his 8th birthday.</p>
+      <p>He picked up guitar and bass at 11, started on a hand-me-down keyboard a few years later, and began taking vocal lessons in high school where he performed in musical theater productions.</p>
+      <p>Influenced by creators like Rob Scallon, Andrew Huang, and Jon Cozart, he began his <a href="https://www.youtube.com/@OffsetSolidmusic" target="_blank" rel="noopener">YouTube</a> journey in 2017 with a full-band Green Day cover.</p>
+      <p>In high school, he formed <a href="https://open.spotify.com/artist/3wQHpalVpGrixlEj5CH0eU" target="_blank" rel="noopener">Les &Eacute;checs</a> with two schoolmates, recording everything in his DIY home studio. This is where he honed his skills as a producer.</p>
+      <p>Currently attending <strong>Berklee College of Music</strong>, studying Music Production and Scoring for Media (BA, May 2025). He has released <a href="https://open.spotify.com/album/3RYLwjVshIAIloCDtvuoi9" target="_blank" rel="noopener">his debut solo single, Silverfish</a>.</p>
+
+      <h3>Let&rsquo;s Connect</h3>
+      <div class="social-bar">
+        <a href="https://www.instagram.com/offset_solid/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a>
+        <a href="http://youtube.com/Offsetsolidmusic" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+        <a href="https://open.spotify.com/artist/7M95axzkkhFE9M5TxmZ1GU" target="_blank" rel="noopener" aria-label="Spotify"><svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a>
+        <a href="https://www.tiktok.com/@absolute_infant" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="exp-timeline">
+    <h2 class="reveal">Experience</h2>
+    <div class="exp-entry reveal"><div class="exp-date">Aug 2018 &ndash; Jan 2022</div><div class="exp-details"><h4>Lead Producer / Engineer &mdash; Les &Eacute;checs</h4><ul><li>Set up microphones for recording various instruments</li><li>Mixed and mastered tracks in Logic Pro</li><li>Key decisions on arrangement, instrumentation, and song structure</li></ul></div></div>
+    <div class="exp-entry reveal"><div class="exp-date">Mar &ndash; May 2021</div><div class="exp-details"><h4>Music Director &mdash; HS Musical Production</h4><ul><li>Arranged vocal parts for performing actors</li><li>Taught all actors their voice parts</li><li>Coordinated with director and sound engineer</li></ul></div></div>
+    <div class="exp-entry reveal"><div class="exp-date">Nov 2021 &ndash; Jul 2023</div><div class="exp-details"><h4>Guitarist &mdash; Red Coffee</h4><ul><li>Played guitar for all Red Coffee shows</li><li>Weekly rehearsals, wrote and arranged parts</li></ul></div></div>
+    <div class="exp-entry reveal"><div class="exp-date">Apr 2022 &ndash; Present</div><div class="exp-details"><h4>Drummer / Vocalist / Songwriter &mdash; Chance Of Rain</h4><ul><li>Drums and lead/backup vocals for all shows</li><li>Arranged vocal and drum parts, wrote songs</li></ul></div></div>
+    <div class="exp-entry reveal"><div class="exp-date">Sep &ndash; Dec 2024</div><div class="exp-details"><h4>Core Music Tutor &mdash; Berklee College of Music</h4><ul><li>Tutored students in Harmony and Ear Training</li><li>Tailored curriculums for individual learning styles</li></ul></div></div>
+  </div>
+
+  <div class="footer">&copy; 2024 Aidan Siliceo-Roman</div>
+</div>
+
+<!-- ==================== PROJECTS ==================== -->
+<div class="page" id="page-projects">
+  <div class="projects-hero"><h1 class="reveal">MY<br>PROJECTS</h1></div>
+
+  <div class="project-block reveal">
+    <div class="project-block-text"><h2>YouTube Channel</h2><p>Since late 2016, Aidan has been fostering a fanbase on YouTube. Content ranges from acapella arrangements to full band covers, to video essays on musical topics.</p><div class="social-bar"><a href="https://www.youtube.com/@OffsetSolidmusic" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></div></div>
+    <div class="project-block-img"><img src="https://static.wixstatic.com/media/b35fdc_ac8ea2d4e0534cafa5f4aa68c095ee3c~mv2.png/v1/fill/w_600,h_600,al_c,q_85,enc_avif,quality_auto/b35fdc_ac8ea2d4e0534cafa5f4aa68c095ee3c~mv2.png" alt="YouTube"></div>
+  </div>
+
+  <div class="project-block reverse reveal">
+    <div class="project-block-text"><h2>Solo Music &mdash; Silverfish</h2><p>In June 2024, Aidan released his debut single. Every instrument, vocal, engineering, mixing, mastering, video, and editing were all done solo. More is coming soon.</p><div class="social-bar"><a href="https://open.spotify.com/artist/7M95axzkkhFE9M5TxmZ1GU" target="_blank" rel="noopener" aria-label="Spotify"><svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a></div></div>
+    <div class="project-block-img"><img src="https://static.wixstatic.com/media/b35fdc_cf56ddc371a7479cbf47156ac06e82f3~mv2.png/v1/fill/w_600,h_600,al_c,q_85,enc_avif,quality_auto/b35fdc_cf56ddc371a7479cbf47156ac06e82f3~mv2.png" alt="Silverfish"></div>
+  </div>
+
+  <div class="project-block reveal">
+    <div class="project-block-text"><h2>&ldquo;Katabasis&rdquo; by Jupiter</h2><p>In September 2025, friend Ezekiel Rena released "Katabasis" under artist name Jupiter. Aidan contributed drums, bass, guitar, backing vocals, and mixed and mastered the entire album.</p><div class="social-bar"><a href="https://www.instagram.com/ezekielr.mp3/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a></div></div>
+    <div class="project-block-img"><img src="https://static.wixstatic.com/media/b35fdc_79b03d05ebfd4a75a4163343d781d12d~mv2.jpg/v1/fill/w_680,h_454,al_c,q_80,enc_avif,quality_auto/b35fdc_79b03d05ebfd4a75a4163343d781d12d~mv2.jpg" alt="Jupiter"></div>
+  </div>
+
+  <div class="project-block reverse reveal">
+    <div class="project-block-text"><h2>Chance Of Rain</h2><p>Founded in 2022 by Zo Saldana and Mi-Lan Hoang. With Peyton Griffin and Abby Volta, the five crafted indie pop/rock inspired by The Cardigans, Mega Mango, and Mitski. Released Prayer To Venus on all platforms.</p><div class="social-bar"><a href="https://www.instagram.com/chanceofrainn/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a><a href="https://open.spotify.com/artist/2F1cJTKbCSuBvpUG6VEgnk" target="_blank" rel="noopener" aria-label="Spotify"><svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a></div></div>
+    <div class="project-block-img"><img src="https://static.wixstatic.com/media/b35fdc_8fdf70b8633f432983536b7423b55d32~mv2.png/v1/fill/w_600,h_600,al_c,q_85,enc_avif,quality_auto/DSC_6735_heic.png" alt="Chance of Rain"></div>
+  </div>
+
+  <div class="project-block reveal">
+    <div class="project-block-text"><h2>Les &Eacute;checs</h2><p>Co-founded in high school with Max Blatter and Harbor Wolff. Drum set, piano, and violin. First EP in March 2019, two full albums, and a final double single. Currently on semi-permanent hiatus.</p><div class="social-bar"><a href="https://www.instagram.com/lesechecsband/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a><a href="https://open.spotify.com/artist/3wQHpalVpGrixlEj5CH0eU" target="_blank" rel="noopener" aria-label="Spotify"><svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a></div></div>
+    <div class="project-block-img"><img src="https://static.wixstatic.com/media/b35fdc_de14dfe2f2da4b878e05b6fa31ddf5b9~mv2.jpg/v1/fill/w_680,h_385,al_c,q_80,enc_avif,quality_auto/b35fdc_de14dfe2f2da4b878e05b6fa31ddf5b9~mv2.jpg" alt="Les Echecs"></div>
+  </div>
+
+  <div class="project-block reverse reveal">
+    <div class="project-block-text"><h2>Plants With Teeth</h2><p>In summer 2021, played drums for Max Blatter's solo album under the alias Plants With Teeth. Also sang backing vocals and helped with arranging and composing.</p><div class="social-bar"><a href="https://www.instagram.com/plantswithteethband/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a><a href="https://open.spotify.com/artist/2F1cJTKbCSuBvpUG6VEgnk" target="_blank" rel="noopener" aria-label="Spotify"><svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a></div></div>
+    <div class="project-block-img"><img src="https://static.wixstatic.com/media/b35fdc_20bd40da5a6641bab5456a3b7879f66f~mv2.png/v1/fill/w_680,h_356,al_c,q_85,enc_avif,quality_auto/b35fdc_20bd40da5a6641bab5456a3b7879f66f~mv2.png" alt="Plants With Teeth"></div>
+  </div>
+
+  <div class="footer">&copy; 2024 Aidan Siliceo-Roman</div>
+</div>
+
+<!-- ==================== GALLERY ==================== -->
+<div class="page" id="page-gallery">
+  <div class="gallery-hero"><h1 class="reveal">GALLERY</h1></div>
+  <div class="gallery-sub reveal">Performing</div>
+  <div class="gallery-grid reveal">
+    <img src="https://static.wixstatic.com/media/b35fdc_8e50c814a8574f1d933171de3559f80d~mv2.jpg/v1/fill/w_558,h_838,q_90,enc_avif,quality_auto/b35fdc_8e50c814a8574f1d933171de3559f80d~mv2.jpg" alt="Performing 1">
+    <img src="https://static.wixstatic.com/media/b35fdc_220be4a33d304890b4d4272599f030ab~mv2.jpg/v1/fill/w_558,h_418,q_90,enc_avif,quality_auto/b35fdc_220be4a33d304890b4d4272599f030ab~mv2.jpg" alt="Performing 2">
+    <img src="https://static.wixstatic.com/media/b35fdc_c70b1c0510614ecc909ba61a0a46cadd~mv2.jpg/v1/fill/w_558,h_835,q_90,enc_avif,quality_auto/b35fdc_c70b1c0510614ecc909ba61a0a46cadd~mv2.jpg" alt="Performing 3">
+    <img src="https://static.wixstatic.com/media/b35fdc_2fa2cf682cd841dab397f814ec1ad197~mv2.jpeg/v1/fill/w_558,h_838,q_90,enc_avif,quality_auto/b35fdc_2fa2cf682cd841dab397f814ec1ad197~mv2.jpeg" alt="Performing 4">
+    <img src="https://static.wixstatic.com/media/b35fdc_1ada90437d674f6fb36658989faf3ff0~mv2.jpg/v1/fill/w_558,h_838,q_90,enc_avif,quality_auto/b35fdc_1ada90437d674f6fb36658989faf3ff0~mv2.jpg" alt="Performing 5">
+  </div>
+  <div class="gallery-sub reveal" style="margin-top:3rem;">Gear</div>
+  <div class="gallery-grid reveal">
+    <img src="https://static.wixstatic.com/media/b35fdc_e89322035016461980948b6198b20943~mv2.png/v1/fill/w_592,h_790,q_90,enc_avif,quality_auto/b35fdc_e89322035016461980948b6198b20943~mv2.png" alt="Gear 1">
+    <img src="https://static.wixstatic.com/media/b35fdc_6317babec6bf469aa7064c5de392c06b~mv2.jpg/v1/fill/w_500,h_500,q_90,enc_avif,quality_auto/b35fdc_6317babec6bf469aa7064c5de392c06b~mv2.jpg" alt="Gear 2">
+    <img src="https://static.wixstatic.com/media/b35fdc_1c18676e3bf74bc5a5ff47b2f9dd7081~mv2.jpg/v1/fill/w_500,h_666,q_90,enc_avif,quality_auto/b35fdc_1c18676e3bf74bc5a5ff47b2f9dd7081~mv2.jpg" alt="Gear 3">
+    <img src="https://static.wixstatic.com/media/b35fdc_a0b4db63626046f0bf42e156c904753f~mv2.jpg/v1/fill/w_558,h_418,q_90,enc_avif,quality_auto/b35fdc_a0b4db63626046f0bf42e156c904753f~mv2.jpg" alt="Gear 4">
+    <img src="https://static.wixstatic.com/media/b35fdc_b509ac69ed704f4eb7afe17f75bcaf04~mv2.jpg/v1/fill/w_558,h_418,q_90,enc_avif,quality_auto/b35fdc_b509ac69ed704f4eb7afe17f75bcaf04~mv2.jpg" alt="Gear 5">
+    <img src="https://static.wixstatic.com/media/b35fdc_b8ba2e9a7ae44ebeb0e33ddb7b70affb~mv2.jpg/v1/fill/w_561,h_560,q_90,enc_avif,quality_auto/b35fdc_b8ba2e9a7ae44ebeb0e33ddb7b70affb~mv2.jpg" alt="Gear 6">
+  </div>
+  <div class="gear-grid">
+    <div class="gear-col reveal"><h4>Electric Guitars</h4><ul><li>Squier Affinity Strat</li><li>Gibson Les Paul Studio</li><li>Fender MIM Telecaster</li></ul><h4 style="margin-top:1.5rem;">Electric Basses</h4><ul><li>Fender Jazz Bass</li><li>Squier Affinity P-Bass</li><li>Rickenbacker 4003</li><li>Stagg Fusion Fretless</li></ul></div>
+    <div class="gear-col reveal"><h4>Acoustic</h4><ul><li>Fender F-75 Acoustic</li><li>Applause Acoustic</li><li>Diamond Head Soprano Uke</li><li>Yamaha Guitarlele*</li></ul><h4 style="margin-top:1.5rem;">Amplifiers</h4><ul><li>Markbass Nano Mark 300</li><li>Markbass Traveler 102P</li><li>Marshall MG100HDFX*</li><li>Fender Frontman 25R*</li><li>Blackstar Fly*</li><li>Blackstar ID:CORE BEAM*</li></ul></div>
+    <div class="gear-col reveal"><h4>Pedals</h4><ul><li>Dunlop Crybaby Wah</li><li>Boss OS-2 OD/Dist</li><li>TC Electronic Dark Matter</li><li>JHS 4 Wheeler Bass Fuzz</li><li>EHX Big Muff &pi;</li><li>Source Audio SB2 Manta</li><li>DigiTech Whammy</li></ul><p style="color:var(--dim);font-size:0.8rem;margin-top:1rem;">*not pictured</p></div>
+  </div>
+  <div class="footer">&copy; 2024 Aidan Siliceo-Roman</div>
+</div>
+
+<!-- ==================== CONTACT ==================== -->
+<div class="page" id="page-contact">
+  <div class="contact-layout">
+    <div class="contact-left reveal">
+      <h1>GET IN<br>TOUCH</h1>
+      <div class="contact-details">
+        <p><strong style="color:var(--text);">Aidan Siliceo-Roman</strong></p>
+        <p><a href="mailto:asiliceoroman@gmail.com">asiliceoroman@gmail.com</a></p>
+        <p><a href="tel:3144356689">314-435-6689</a></p>
+      </div>
+      <div class="social-bar" style="margin-top:2rem;">
+        <a href="https://www.instagram.com/offset_solid/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg></a>
+        <a href="http://youtube.com/Offsetsolidmusic" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+        <a href="https://open.spotify.com/artist/7M95axzkkhFE9M5TxmZ1GU" target="_blank" rel="noopener" aria-label="Spotify"><svg viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a>
+      </div>
+    </div>
+    <div class="contact-form reveal">
+      <input type="text" placeholder="Name">
+      <input type="email" placeholder="Email">
+      <input type="text" placeholder="Subject">
+      <textarea placeholder="Message"></textarea>
+      <button class="submit-btn" onclick="document.getElementById('formDone').style.display='block'">SUBMIT &rarr;</button>
+      <p id="formDone" style="display:none;color:var(--accent);font-size:0.9rem;font-weight:300;">Thanks for reaching out!</p>
+    </div>
+  </div>
+  <div class="footer">&copy; 2024 Aidan Siliceo-Roman</div>
+</div>
+
+<script>
+// Navigation
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-right a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  document.getElementById('navMenu').classList.remove('open');
+  setTimeout(() => document.querySelectorAll('#page-' + page + ' .reveal').forEach(el => el.classList.add('visible')), 150);
+  history.pushState(null, '', '#' + page);
+}
+
+function toggleMenu() { document.getElementById('navMenu').classList.toggle('open'); }
+
+// Intersection Observer
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Hash routing
+window.addEventListener('DOMContentLoaded', () => {
+  const h = location.hash.replace('#','');
+  if (h && document.getElementById('page-' + h)) navigate(h);
+  else document.querySelectorAll('#page-home .reveal').forEach(el => el.classList.add('visible'));
+});
+window.addEventListener('popstate', () => { const h = location.hash.replace('#','') || 'home'; if (document.getElementById('page-' + h)) navigate(h); });
+
+// Custom cursor
+const dot = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+});
+
+(function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+
+// Drag carousel
+const track = document.getElementById('carousel');
+let isDown = false, startX, scrollLeft;
+
+track.addEventListener('mousedown', e => { isDown = true; startX = e.pageX - track.offsetLeft; scrollLeft = track.scrollLeft; });
+track.addEventListener('mouseleave', () => isDown = false);
+track.addEventListener('mouseup', () => isDown = false);
+track.addEventListener('mousemove', e => {
+  if (!isDown) return;
+  e.preventDefault();
+  const x = e.pageX - track.offsetLeft;
+  track.scrollLeft = scrollLeft - (x - startX) * 1.5;
+});
+
+// Touch drag
+track.addEventListener('touchstart', e => { startX = e.touches[0].pageX - track.offsetLeft; scrollLeft = track.scrollLeft; }, { passive: true });
+track.addEventListener('touchmove', e => {
+  const x = e.touches[0].pageX - track.offsetLeft;
+  track.scrollLeft = scrollLeft - (x - startX);
+}, { passive: true });
+</script>
+</body>
+</html>
