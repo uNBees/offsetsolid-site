@@ -1,33 +1,78 @@
-# OffsetSolid — Music Creator Portfolio
+# OffsetSolid — Portfolio Site
 
-A cinematic, typography-driven portfolio site for **Aidan Siliceo-Roman** (OffsetSolid), rebuilt from a Wix site using the Field Day Sound design language.
+A cinematic, typography-driven portfolio website for Aidan Siliceo-Roman (OffsetSolid) — multi-instrumentalist, vocalist, producer, and composer.
 
-## Stack
+🌐 **Live Site**: https://offsetsolid-site.unbeesc9m3-cloudflare-5b4.workers.dev/
 
-- **Pure HTML/CSS/JS** — no build step, no framework
-- **Hosted on Cloudflare Pages** — static deployment
+---
+
+## About
+
+This site was rebuilt from scratch as a custom-coded replacement for an existing Wix site. The design is bold oversized typography, ultra-dark cinematic aesthetic, and a horizontal drag carousel for featured work.
+
+---
+
+## Pages
+
+| Page | Description |
+|---|---|
+| **Home** | Full-screen hero, horizontal drag carousel, about strip, services block |
+| **About** | Biography, experience timeline |
+| **Projects** | Featured work including YouTube, Silverfish, Jupiter/Katabasis, Chance Of Rain, Les Échecs, Plants With Teeth |
+| **Gallery** | Performance photos, gear photos, gear list |
+| **Contact** | Contact info and form |
+
+---
+
+## Tech Stack
+
+- **Pure HTML / CSS / JS** — single `index.html` file, no framework, no build tools
 - **Fonts**: Bebas Neue (display) + DM Sans (body) via Google Fonts
+- **Hosting**: Cloudflare Pages (static deployment, no build step)
+- **Routing**: Client-side hash routing (`#home`, `#about`, `#projects`, `#gallery`, `#contact`)
 
-## Features
+---
 
-- Horizontal drag carousel for featured work
-- Custom cursor with trailing ring
-- Scroll-reveal animations
-- 5 client-side routed pages (Home, About, Projects, Gallery, Contact)
-- Fully responsive (mobile hamburger nav, stacked grids)
-- Grayscale-to-color image hover transitions
+## Design System
 
-## Local Development
+| Property | Value |
+|---|---|
+| Background | `#0a0a0a` (near-black) |
+| Accent | `#d4ff00` (electric green) |
+| Text | `#e8e8e8` (off-white) |
+| Display Font | Bebas Neue (up to 16rem) |
+| Body Font | DM Sans (300/400) |
 
-Just open `index.html` in a browser. No build tools required.
+**Key effects:** Custom cursor, scroll-reveal animations, grayscale-to-color image hovers, horizontal drag carousel
 
-## Deploy to Cloudflare Pages
+---
 
-1. Push this repo to GitHub
-2. Go to [Cloudflare Dashboard → Pages](https://dash.cloudflare.com/?to=/:account/pages)
-3. Click **Create a project** → **Connect to Git**
-4. Select this repo
-5. Build settings:
-   - **Build command**: _(leave empty)_
-   - **Build output directory**: `/`
-6. Deploy
+## Project Structure
+
+```
+offsetsolid-site/
+├── index.html        ← The entire site (all 5 pages in one file)
+├── README.md         ← This file
+└── .gitignore
+```
+
+---
+
+## Deployment
+
+Hosted on **Cloudflare Pages** with automatic deployment on every push to `main`.
+
+- Build command: *(none — static site)*
+- Build output directory: `/`
+- Branch: `main`
+
+---
+
+## Roadmap
+
+- [ ] Fix smooth ticker scrolling
+- [ ] Host images locally (currently loading from Wix CDN)
+- [ ] Replace placeholder backgrounds with looping videos
+- [ ] Wire up contact form
+- [ ] Add Open Graph meta tags for social sharing
+- [ ] Add custom domain
